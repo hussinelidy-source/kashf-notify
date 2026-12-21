@@ -1,0 +1,19 @@
+name: notify-pending
+on:
+  workflow_dispatch:       # البرنامج بيشغّله أول ما تضيف حركة لعميل
+concurrency:
+  group: notify-pending    # تشغيلات متتالية، مش بالتوازي
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --prefix notify
+      - run: node notify/send-pending.js
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SITE_URL: ${{ secrets.SITE_URL }}
