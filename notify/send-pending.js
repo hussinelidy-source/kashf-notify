@@ -10,7 +10,10 @@ const BASE = (process.env.SITE_URL || '').replace(/\/$/, '');
 const fmt = n => (Math.round(n * 100) / 100).toLocaleString('en-US');
 const DEAD = ['messaging/registration-token-not-registered', 'messaging/invalid-registration-token', 'messaging/invalid-argument'];
 
+const amtL = (m, d) => (m ? fmt(m) + ' جنيه عليك' : '') + (m && d ? ' و ' : '') + (d ? fmt(d) + ' جنيه سداد' : '');
 function line(r) {
+  if (r.k === 'del') return 'اتلغت حركة «' + (r.s || '') + '»: ' + amtL(r.m, r.d);
+  if (r.k === 'edit') return 'اتعدلت حركة «' + (r.s || '') + '»: كانت ' + amtL(r.m0, r.d0) + ' وبقت ' + amtL(r.m, r.d);
   const a = [];
   if (r.m) a.push((r.s || 'حركة') + ': ' + fmt(r.m) + ' جنيه عليك');
   if (r.d) a.push((r.s || 'سداد') + ': ' + fmt(r.d) + ' جنيه سداد، شكراً');
@@ -41,7 +44,7 @@ const netTxt = n => n > 0 ? fmt(n) + ' جنيه عليك' : n < 0 ? fmt(-n) + ' 
         const body = shown.join('\n') + more + '\nالرصيد الحالي: ' + netTxt(net);
         const res = await admin.messaging().sendEachForMulticast({
           tokens,
-          notification: { title: 'حركة جديدة على حسابك — ' + ((share.data() || {}).cn || 'المركز'), body },
+          notification: { title: 'تحديث على حسابك — ' + ((share.data() || {}).cn || 'المركز'), body },
           webpush: { fcmOptions: { link: BASE + '/s/' + tok }, notification: { icon: BASE + '/icon-192.png', dir: 'rtl', lang: 'ar' } }
         });
         sent += res.successCount; failed += res.failureCount;
