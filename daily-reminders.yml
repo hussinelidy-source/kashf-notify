@@ -1,0 +1,18 @@
+name: daily-reminders
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:       # وتقدر تشغله بإيدك للتجربة
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --prefix notify
+      - run: node notify/reminders.js
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SITE_URL: ${{ secrets.SITE_URL }}
