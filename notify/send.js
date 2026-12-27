@@ -12,6 +12,13 @@ const fmt = n => (Math.round(n * 100) / 100).toLocaleString('en-US');
 const DEAD = ['messaging/registration-token-not-registered', 'messaging/invalid-registration-token', 'messaging/invalid-argument'];
 
 (async () => {
+  // الميعاد بيتحدد من البرنامج (بتوقيت مصر)، والملف ده بيشتغل كل ساعة ويتأكد.
+  const cfg = Object.assign({ on: 1, day: 1, hour: 9 }, (await db.doc('meta/notify').get()).data());
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  const month = p.year + '-' + p.month;
+  const state = db.doc('meta/notifyState');
+  if (!cfg.on || +p.day !== +cfg.day || +p.hour < +cfg.hour || ((await state.get()).data() || {}).last === month) return console.log('مش ميعاد الإرسال');
+  await state.set({ last: month, at: Date.now(), count: 0 });
   const snap = await db.collection('shares').get();
   let people = 0, sent = 0, failed = 0, removed = 0;
   for (const d of snap.docs) {
@@ -38,5 +45,6 @@ const DEAD = ['messaging/registration-token-not-registered', 'messaging/invalid-
       if (DEAD.includes(code)) { await devs.docs[i].ref.delete(); removed++; } else console.log('فشل إرسال:', code);
     }
   }
+  await state.update({ count: people });
   console.log(JSON.stringify({ عملاء: people, اتبعت: sent, فشل: failed, 'أجهزة اتشالت': removed }));
 })().catch(e => { console.error(e); process.exit(1); });
