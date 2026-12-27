@@ -16,7 +16,7 @@ const DEAD = ['messaging/registration-token-not-registered', 'messaging/invalid-
   let people = 0, sent = 0, failed = 0, removed = 0;
   for (const d of snap.docs) {
     const s = d.data();
-    if (!(Number(s.net) >= MIN)) continue;
+    if (s.k === 's' || !(Number(s.net) >= MIN)) continue;
     const devs = await d.ref.collection('devices').get();
     const tokens = devs.docs.map(x => x.data().t).filter(Boolean);
     if (!tokens.length) continue;

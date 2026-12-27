@@ -39,9 +39,10 @@ const netTxt = n => n > 0 ? fmt(n) + ' جنيه عليك' : n < 0 ? fmt(-n) + ' 
       if (!tokens.length) { note = 'العميل مفعلش الإشعارات'; noDev++; }
       else {
         customers++;
-        const shown = rows.slice(0, 3).map(line).filter(Boolean);
+        const sp = items.some(i => i.x.sup);
+        const shown = rows.slice(0, 3).map(r => sp ? [r.m ? 'توريد ' + fmt(r.m) + ' جنيه' : '', r.d ? 'دفعنالك ' + fmt(r.d) + ' جنيه' : ''].filter(Boolean).join(' — ') : line(r)).filter(Boolean);
         const more = rows.length > 3 ? ' + ' + (rows.length - 3) + ' حركات تانية' : '';
-        const body = shown.join('\n') + more + '\nالرصيد الحالي: ' + netTxt(net);
+        const body = shown.join('\n') + more + '\nالرصيد الحالي: ' + (sp ? (net > 0 ? fmt(net) + ' جنيه ليك' : net < 0 ? fmt(-net) + ' جنيه عليك' : 'مسدّد ✓') : netTxt(net));
         const res = await admin.messaging().sendEachForMulticast({
           tokens,
           notification: { title: 'تحديث على حسابك — ' + ((share.data() || {}).cn || 'المركز'), body },
