@@ -1,8 +1,10 @@
 name: monthly-payment-notice
 on:
   schedule:
-    - cron: '0 6 1 * *'   # أول كل شهر الساعة 6 الصبح بتوقيت جرينتش (8 أو 9 بتوقيت مصر)
+    - cron: '17 * * * *'   # أول كل شهر الساعة 6 الصبح بتوقيت جرينتش (8 أو 9 بتوقيت مصر)
   workflow_dispatch:       # وتقدر تشغله بإيدك للتجربة
+concurrency:
+  group: monthly-notify
 jobs:
   send:
     runs-on: ubuntu-latest
